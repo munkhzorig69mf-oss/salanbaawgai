@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffb703">
+    <link rel="manifest" href="manifest.json">
+    <title>Салан баавгай - Алдсан ба олдсон эд зүйлс</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<header>
+    <h2>🐻 Салан баавгай</h2>
+    <nav>
+        <a href="#home">Нүүр</a>
+        <a href="#items">Зарууд</a>
+        <a href="#leaderboard">Шилдгүүд</a>
+        <a href="#qr-section">QR код</a>
+        <a href="#add">Зар нэмэх</a>
+        <button id="themeToggle" class="theme-btn" title="Өдөр / Шөнө горим">🌙</button>
+        <span id="userBadge" class="user-badge hidden"></span>
+        <button id="loginOpenBtn" class="nav-btn">Нэвтрэх</button>
+        <button id="logoutBtn" class="nav-btn logout hidden">Гарах</button>
+    </nav>
+</header>
+
+<!-- Нэвтрэх цонх -->
+<div id="loginModal" class="modal hidden">
+    <div class="modal-content">
+        <span id="closeModal" class="close">&times;</span>
+        <h2>🐻 Сайн уу! Нэвтэрч орно уу</h2>
+        
+        <div class="role-selector">
+            <button type="button" class="role-btn active" data-role="student">🎒 Сурагч</button>
+            <button type="button" class="role-btn" data-role="teacher">👩‍🏫 Багш</button>
+        </div>
+
+        <form id="loginForm">
+            <label class="modal-label">Өөрийн дүрсээ (Avatar) сонгоорой:</label>
+            <div class="avatar-picker" id="avatarPicker">
+                <button type="button" class="avatar-btn active" data-avatar="🐻">🐻</button>
+                <button type="button" class="avatar-btn" data-avatar="🐼">🐼</button>
+                <button type="button" class="avatar-btn" data-avatar="🦊">🦊</button>
+                <button type="button" class="avatar-btn" data-avatar="🐰">🐰</button>
+                <button type="button" class="avatar-btn" data-avatar="🐸">🐸</button>
+                <button type="button" class="avatar-btn" data-avatar="🦁">🦁</button>
+            </div>
+
+            <input type="text" id="loginName" placeholder="Таны нэр (Жишээ: Болдоо)" required>
+            
+            <div id="studentClassGroup">
+                <input type="text" id="loginClass" placeholder="Таны анги (Жишээ: 5А, 7Б)" required>
+            </div>
+
+            <div id="teacherPassGroup" class="hidden">
+                <input type="password" id="loginPass" placeholder="Багшийн нууц үг (Жишиг: 1234)">
+                <small class="hint">* Багшийн жишиг нууц үг: <b>1234</b></small>
+            </div>
+            <button type="submit" class="submit-btn">Нэвтрэх</button>
+        </form>
+    </div>
+</div>
+
+<!-- Дэлгэрэнгүй харах & Сэтгэгдэл Modal -->
+<div id="detailModal" class="modal hidden">
+    <div class="modal-content detail-modal-content">
+        <span id="closeDetailModal" class="close">&times;</span>
+        <div id="detailBody"></div>
+        
+        <div class="comments-section">
+            <h3>💬 Сэтгэгдэл / Чат</h3>
+            <div id="commentsList" class="comments-list"></div>
+            <form id="commentForm" class="comment-form">
+                <input type="text" id="commentInput" placeholder="Энэ минийх шиг байна! эсвэл Нууц асуултын хариу..." required>
+                <button type="submit" class="nav-btn">Илгээх</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<section class="hero" id="home">
+    <div class="hero-emoji">🐻🍯</div>
+    <h1>Салан баавгай</h1>
+    <p>Юмаа мартаад, гээгээд байна уу? Баавгай чамд олоход тусална!</p>
+    
+    <div class="hero-buttons">
+        <a href="#add" class="main-btn">➕ Зар нэмэх</a>
+        <a href="#items" class="secondary-btn">🔍 Зарууд харах</a>
+    </div>
+
+    <div class="info-strip">
+        <div class="stat-pill">🎉 Эзэндээ очсон: <b id="resolvedCount">0</b></div>
+        <div class="stat-pill">🏫 Уулзах цэг: <b>104 тоот / Жижүүр</b> (08:30 - 17:00)</div>
+    </div>
+</section>
+
+<!-- Шилдэг мөрдөгчид & Ангиуд -->
+<section class="container leaderboard-section" id="leaderboard">
+    <h2>🏆 Сайн санаатай баавгайнууд</h2>
+    <p class="subtitle">Олдсон зүйлийг эзэнд нь буцааж өгөөд багшаас <b>+10 🍯 Зөгийн бал</b> аваарай!</p>
+    
+    <div class="leader-grid">
+        <div>
+            <h3>👤 Шилдэг мөрдөгчид</h3>
+            <div id="leaderboardList" class="leaderboard-list"></div>
+        </div>
+        <div>
+            <h3>🏫 Шилдэг ангиуд</h3>
+            <div id="classLeaderboardList" class="leaderboard-list"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Багшийн батлах хэсэг -->
+<section class="container pending-section hidden" id="pendingSection">
+    <h2>🛡️ Багшийн хяналт (Батлагдах хүлээж буй зарууд)</h2>
+    <p class="subtitle">Сурагчдын оруулсан заруудыг шалгаад баталсны дараа бүх хүүхдэд харагдана.</p>
+    <div id="pendingList" class="items"></div>
+</section>
+
+<section class="container" id="items">
+    <h2>📦 Эд зүйлсийн зарууд</h2>
+
+    <div class="filter-bar">
+        <input type="text" id="search" placeholder="Юу хайж байна? (Жишээ: Цүнх, үзэг...)">
+        <select id="categoryFilter">
+            <option value="all">🗂️ Бүх ангилал</option>
+            <option value="Цүнх, хувцас">🎒 Цүнх, хувцас</option>
+            <option value="Хичээлийн хэрэгсэл">✏️ Хичээлийн хэрэгсэл</option>
+            <option value="Цахилгаан хэрэгсэл">📱 Цахилгаан хэрэгсэл</option>
+            <option value="Түлхүүр, карт">🔑 Түлхүүр, карт</option>
+            <option value="Усны сав">🧃 Усны сав</option>
+            <option value="Бусад">📦 Бусад</option>
+        </select>
+        <select id="filter">
+            <option value="all">🌈 Бүх идэвхтэй зар</option>
+            <option value="Алдагдсан">😢 Алдагдсан</option>
+            <option value="Олдсон">🎉 Олдсон</option>
+            <option value="Эзэндээ очсон">✅ Эзэндээ очсон</option>
+            <option value="Хандив / Нөөц">📦 Хандив / Сургуулийн нөөц</option>
+        </select>
+    </div>
+
+    <div id="itemList" class="items"></div>
+</section>
+
+<!-- Эд зүйлд наах QR код үүсгэгч -->
+<section class="container qr-section" id="qr-section">
+    <h2>📱 Эд зүйлдээ наах QR код үүсгэх</h2>
+    <p class="subtitle">Усны сав, цүнх, ном дээрээ хэвлээд наачихвал олсон хүүхэд шууд хэн болохыг нь мэднэ!</p>
+    <div class="qr-grid">
+        <div>
+            <input type="text" id="qrItemName" placeholder="Эд зүйлийн нэр (жнь: Цэнхэр усны сав)">
+            <input type="text" id="qrOwnerInfo" placeholder="Эзний нэр, анги (жнь: 5А Болдоо)">
+            <button type="button" id="generateQrBtn" class="submit-btn">✨ QR код үүсгэх</button>
+        </div>
+        <div id="qrResult" class="qr-result">
+            <p style="color: var(--subtext-color); font-size: 14px;">Энд таны QR код гарч ирнэ</p>
+        </div>
+    </div>
+</section>
+
+<section class="container add-section" id="add">
+    <h2>✨ Шинэ зар нэмэх</h2>
+    <p id="loginWarning" class="warning-box">⚠️ Зар нэмэхийн тулд эхлээд дээрх <b>"Нэвтрэх"</b> товчийг дарж багш эсвэл сурагчаар нэвтэрнэ үү.</p>
+
+    <form id="itemForm">
+        <div class="form-grid">
+            <input id="name" placeholder="Эд зүйлийн нэр (Жишээ: Цэнхэр усны сав)" required>
+            
+            <select id="category">
+                <option value="Цүнх, хувцас">🎒 Цүнх, хувцас</option>
+                <option value="Хичээлийн хэрэгсэл">✏️ Хичээлийн хэрэгсэл</option>
+                <option value="Цахилгаан хэрэгсэл">📱 Цахилгаан хэрэгсэл</option>
+                <option value="Түлхүүр, карт">🔑 Түлхүүр, карт</option>
+                <option value="Усны сав">🧃 Усны сав</option>
+                <option value="Бусад">📦 Бусад</option>
+            </select>
+        </div>
+
+        <div class="form-grid">
+            <select id="type">
+                <option value="Алдагдсан">😢 Алдагдсан</option>
+                <option value="Олдсон">🎉 Олдсон</option>
+            </select>
+            <input id="place" placeholder="Байршил (доорх товчнуудаас сонгож болно)" required>
+        </div>
+
+        <!-- Бэлэн байршлын товчнууд -->
+        <div class="place-chips" id="placeChips">
+            <button type="button" class="chip-btn">1-р давхар</button>
+            <button type="button" class="chip-btn">2-р давхар</button>
+            <button type="button" class="chip-btn">3-р давхар</button>
+            <button type="button" class="chip-btn">Спорт заал</button>
+            <button type="button" class="chip-btn">Цайны газар</button>
+            <button type="button" class="chip-btn">Номын сан</button>
+            <button type="button" class="chip-btn">Гадаа талбай</button>
+        </div>
+
+        <!-- Нууц асуулт -->
+        <input id="secretQuestion" placeholder="🔐 Нууц асуулт (Заавал биш — жнь: Түлхүүрний оосор ямар өнгөтэй вэ?)">
+
+        <textarea id="description" rows="3" placeholder="Дэлгэрэнгүй тайлбар (Өнгө, хэмжээ, онцлог...)" required></textarea>
+
+        <label class="file-label">📸 Зураг оруулах (заавал биш, 2MB-аас бага):</label>
+        <input type="file" id="image" accept="image/*">
+
+        <button type="submit" class="submit-btn">🚀 Зар нийтлэх</button>
+    </form>
+</section>
+
+<footer>
+    <p>© 2026 Салан баавгай | Сургуулийн найрсаг төсөл 🐾</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
